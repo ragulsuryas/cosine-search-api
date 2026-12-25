@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: search-api
+server:
+  port: ${PORT:8080}
+search:
+  data-file: ${DATA_FILE:../infra/data/arxiv-subset.jsonl}
