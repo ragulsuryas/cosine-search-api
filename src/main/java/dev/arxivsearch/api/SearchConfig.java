@@ -11,8 +11,9 @@ class SearchConfig {
 
     /** Built once at startup; the service accepts requests only after it has loaded. */
     @Bean
-    PaperSearch paperSearch(@Value("${search.data-file}") String dataFile) throws IOException {
+    PaperSearch paperSearch(@Value("${search.data-file}") String dataFile,
+                            @Value("${search.index-dir}") String indexDir) throws IOException {
         // Spring's own String-to-Path conversion rejects relative paths that start with ".."
-        return new PaperSearch(Path.of(dataFile));
+        return new PaperSearch(Path.of(dataFile), Path.of(indexDir));
     }
 }

@@ -4,13 +4,14 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * For each word, the documents that contain it. Documents are numbered 0, 1, 2...
  * in the order they are added, so every posting list is sorted by that number.
  * Not thread-safe while adding; build it fully before searching.
  */
-public final class InvertedIndex {
+public final class InvertedIndex implements Index {
 
     /** One document containing a word, and how many times it does. */
     public record Posting(int doc, int count) {
@@ -39,24 +40,32 @@ public final class InvertedIndex {
         totalLength += words.size();
     }
 
-    /** Empty if no document contains the word. The word must already be tokenized. */
+    /** Every word in the index, needed to save it. */
+    Set<String> words() {
+        return postings.keySet();
+    }
+
+    @Override
     public List<Posting> postings(String word) {
         return postings.getOrDefault(word, List.of());
     }
 
+    @Override
     public String id(int doc) {
         return ids.get(doc);
     }
 
-    /** Number of words in the document, stopwords excluded. */
+    @Override
     public int length(int doc) {
         return lengths.get(doc);
     }
 
+    @Override
     public int size() {
         return ids.size();
     }
 
+    @Override
     public double averageLength() {
         return ids.isEmpty() ? 0 : (double) totalLength / ids.size();
     }

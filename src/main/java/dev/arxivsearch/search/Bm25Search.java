@@ -21,9 +21,9 @@ public final class Bm25Search {
     public record Result(String id, double score) {
     }
 
-    private final InvertedIndex index;
+    private final Index index;
 
-    public Bm25Search(InvertedIndex index) {
+    public Bm25Search(Index index) {
         this.index = index;
     }
 

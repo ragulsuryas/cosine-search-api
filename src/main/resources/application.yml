@@ -1,7 +1,17 @@
 spring:
   application:
     name: search-api
+  http:
+    client:
+      factory: simple # plain HTTP/1.1; the Java default tries an HTTP/2 upgrade that uvicorn does not support
+      connect-timeout: 2s
+      read-timeout: 10s
 server:
   port: ${PORT:8080}
 search:
   data-file: ${DATA_FILE:../infra/data/arxiv-subset.jsonl}
+  index-dir: ${INDEX_DIR:../infra/data/index}
+  embedding-url: ${EMBED_URL:http://localhost:8000}
+  qdrant:
+    url: ${QDRANT_URL:http://localhost:6333}
+    api-key: ${QDRANT_API_KEY:}
