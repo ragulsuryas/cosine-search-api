@@ -1,6 +1,7 @@
 package dev.arxivsearch.ask;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import dev.arxivsearch.semantic.ServiceAuth;
 import java.time.Duration;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,8 +32,8 @@ public class AnswerClient {
     private final RestClient http;
 
     @Autowired
-    AnswerClient(RestClient.Builder builder, @Value("${search.embedding-url}") String url) {
-        this(builder.requestFactory(slowReplies()).baseUrl(url));
+    AnswerClient(RestClient.Builder builder, @Value("${search.embedding-url}") String url, ServiceAuth auth) {
+        this(builder.requestFactory(slowReplies()).requestInterceptor(auth).baseUrl(url));
     }
 
     AnswerClient(RestClient.Builder builder) {
@@ -43,7 +44,7 @@ public class AnswerClient {
     private static SimpleClientHttpRequestFactory slowReplies() {
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(2));
-        factory.setReadTimeout(Duration.ofSeconds(35));
+        factory.setReadTimeout(Duration.ofSeconds(90));
         return factory;
     }
 

@@ -16,8 +16,12 @@ class RateLimitFilter extends OncePerRequestFilter {
     private final RateLimiter searches;
     private final RateLimiter questions;
 
-    RateLimitFilter(@Value("${search.rate-limit.search-per-minute:60}") int searchesPerMinute,
+    private final boolean trustForwarded;
+
+    RateLimitFilter(@Value("${search.rate-limit.trust-forwarded:false}") boolean trustForwarded,
+                    @Value("${search.rate-limit.search-per-minute:60}") int searchesPerMinute,
                     @Value("${search.rate-limit.ask-per-minute:5}") int questionsPerMinute) {
+        this.trustForwarded = trustForwarded;
         this.searches = new RateLimiter(searchesPerMinute, System::nanoTime);
         this.questions = new RateLimiter(questionsPerMinute, System::nanoTime);
     }
@@ -30,13 +34,22 @@ class RateLimitFilter extends OncePerRequestFilter {
             case "/ask" -> questions;
             default -> null;
         };
-        // the address of the connection; headers such as X-Forwarded-For can be faked by anyone
-        long wait = limiter == null ? 0 : limiter.tryTake(request.getRemoteAddr());
+        long wait = limiter == null ? 0 : limiter.tryTake(client(request));
         if (wait > 0) {
             response.setHeader("Retry-After", Long.toString(wait));
             response.sendError(429, "too many requests");
             return;
         }
         chain.doFilter(request, response);
+    }
+
+    /**
+     * Behind Cloud Run the connection comes from Google, which appends the visitor's address to
+     * X-Forwarded-For. Only that last entry is trustworthy: the visitor can send anything before it.
+     */
+    private String client(HttpServletRequest request) {
+        String forwarded = trustForwarded ? request.getHeader("X-Forwarded-For") : null;
+        return forwarded == null ? request.getRemoteAddr()
+                : forwarded.substring(forwarded.lastIndexOf(',') + 1).strip();
     }
 }

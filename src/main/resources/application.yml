@@ -5,12 +5,15 @@ spring:
     client:
       factory: simple # plain HTTP/1.1; the Java default tries an HTTP/2 upgrade that uvicorn does not support
       connect-timeout: 2s
-      read-timeout: 10s
+      read-timeout: ${READ_TIMEOUT:10s}
 server:
   port: ${PORT:8080}
 search:
   data-file: ${DATA_FILE:../infra/data/arxiv-subset.jsonl}
   index-dir: ${INDEX_DIR:../infra/data/index}
+  service-auth: ${SERVICE_AUTH:false}
+  rate-limit:
+    trust-forwarded: ${TRUST_FORWARDED:false}
   embedding-url: ${EMBED_URL:http://localhost:8000}
   qdrant:
     url: ${QDRANT_URL:http://localhost:6333}

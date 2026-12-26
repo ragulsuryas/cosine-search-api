@@ -1,6 +1,7 @@
 package dev.arxivsearch.semantic;
 
 import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -17,7 +18,12 @@ public class EmbeddingClient {
 
     private final RestClient http;
 
-    EmbeddingClient(RestClient.Builder builder, @Value("${search.embedding-url}") String url) {
+    @Autowired
+    EmbeddingClient(RestClient.Builder builder, @Value("${search.embedding-url}") String url, ServiceAuth auth) {
+        this(builder.requestInterceptor(auth), url);
+    }
+
+    EmbeddingClient(RestClient.Builder builder, String url) {
         this.http = builder.baseUrl(url).build();
     }
 
